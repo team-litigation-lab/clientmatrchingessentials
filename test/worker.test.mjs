@@ -3,11 +3,12 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-')); let failed = 0;
 const check = (ok, what) => { console.log((ok ? 'PASS ' : 'FAIL ') + what); if (!ok) failed++; };
 fs.writeFileSync(path.join(tmp, 'w.mjs'), fs.readFileSync(new URL('../worker.js', import.meta.url), 'utf8').replace("import { DurableObject } from 'cloudflare:workers';", 'class DurableObject { constructor(ctx) { this.ctx = ctx; } }'));
+fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}'); fs.copyFileSync(new URL('../staff.js', import.meta.url), path.join(tmp, 'staff.js'));
 const { default: worker, VoiceDay } = await import(pathToFileURL(path.join(tmp, 'w.mjs')).href);
 const kv = new Map(), store = new Map(), sent = [], spoken = []; let ticketSays = {}, aiDown = false;
 const day = new VoiceDay({ storage: { get: async (k) => store.get(k), put: async (k, v) => { store.set(k, v); } } });
-const env = { TOOL: 'clienttrack', PREFIX: 'clienttrack:', TITLE: 'T', VOICE_DAILY_CHARS: '100',
-    LSH_KV: { get: async (k, t) => kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null, put: async (k, v) => { kv.set(k, v); } },
+const env = { STAFF_TOPIC: 'STAFF CLIENT INTERVIEW PREP', STAFF_PREFIX: 'clientstaff:', TOOL: 'clienttrack', PREFIX: 'clienttrack:', TITLE: 'T', VOICE_DAILY_CHARS: '100',
+    LSH_KV: { get: async (k, t) => kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null, put: async (k, v) => { kv.set(k, v); }, delete: async (k) => { kv.delete(k); } },
     ASSETS: { fetch: async () => new Response('page') }, VOICE_DAY: { idFromName: (n) => n, get: () => day },
     AI: { run: async (m, i) => { if (aiDown) throw new Error('down'); spoken.push(i); return new Response('mp3'); } } };
 globalThis.fetch = async (url, init) => { sent.push({ url: String(url), auth: init.headers.Authorization, body: JSON.parse(init.body) }); return new Response(JSON.stringify(/verify-ticket/.test(url) ? ticketSays : { success: true, text: 'hi' }), { status: ticketSays.ok === false ? 401 : 200 }); };
@@ -33,4 +34,14 @@ check((await post('/api/voice', { who: 'constructor', text: 'x' })).status === 4
 store.set('day', { day: '2000-01-01', used: 100 }); check((await post('/api/voice', { who: 'karen', text: 'x' })).status === 200, 'a new day starts from zero');
 aiDown = true; check((await post('/api/voice', { who: 'karen', text: 'x' })).status === 502, 'a failing voice service is an error, not a crash');
 check((await go('/', { method: 'DELETE', headers: { cookie } })).status === 405, 'nothing else is taken');
+// 🧑‍💼 the staff edition: its own record; done = every slide opened and one interview passed
+ticketSays = { ok: true, p: 'STAFF CLIENT INTERVIEW PREP', first: 'Bo', last: 'Tan', full: 'Bo Tan', batch: 'B010126', u: '9', pass: 'PASS2' };
+r = await go('/?ticket=s1'); const sc = r.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), staff = () => JSON.parse(kv.get('clientstaff:trainee:bo-tan--b010126')).dayProgress[1] || {}, sp = (p, b) => post(p, b, { cookie: sc });
+check(r.status === 302 && /"staff":true/.test(await (await go('/api/me', { headers: { cookie: sc } })).text()), 'a staff ticket signs in to the staff edition');
+await sp('/api/progress', { seen: Array.from({ length: 39 }, (x, i) => i + 1).concat(77, 'x') }); check(staff().slides === 39 && !staff().done, 'every slide opened: not done yet');
+await sp('/api/result', { score: 65 }); check(!staff().done && staff().score === 65, 'below 70 it isn’t passed'); await sp('/api/result', { score: 71 }); await sp('/api/result', { score: 40 });
+check(staff().done && staff().score === 71 && !!staff().doneAt && sent.at(-1).auth === 'Bearer PASS2' && sent.at(-1).body.action === 'result', 'one passed interview finishes it, the best counts, and the Portal still gets the score');
+check((await sp('/api/result', { score: '90' })).status === 400 && (await post('/api/progress', { seen: [1] })).status === 404, 'a trainee keeps no progress here; a score is a number');
+check((await go('/', { headers: { cookie: 'lsh_edition=staff' } })).headers.get('Location').includes('program=STAFF%20CLIENT'), 'an ended session signs in to the same edition again');
+kv.set('clientstaff:access:blocked', JSON.stringify({ ids: { 'bo-tan--b010126': {} } })); check((await sp('/api/ai', { messages: [] })).status === 403 && (await go('/?ticket=s2')).status === 401, 'access closed on the Portal is refused');
 fs.rmSync(tmp, { recursive: true, force: true }); process.exit(failed ? 1 : 0);
