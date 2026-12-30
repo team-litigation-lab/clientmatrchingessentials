@@ -21,6 +21,13 @@
             <div class="ac"><button type="button" data-go="${d.at}" aria-label="Start ${esc(d.name)}">Start</button><button type="button" data-map="${i}">☰ Topics · ${d.end - d.at + 1}</button></div></article>`).join('')
         + page('/questions', 'Practice', 'Interview Questions', '💬', 'Common client questions by legal role, with sample answers', 'Open')
         + page('/mock', 'Practice', 'Mock Interview', '🎥', 'A live practice call with one client or a panel, then a score', 'Start');
+    // 🧑‍💼 the staff edition: what is left to complete the course, in the strip on the dashboard
+    function standing() {
+        if (!Site.learner() || $('tk-home').hidden) return; const r = Site.me.record, left = N - r.seen.length, best = r.best === null ? null : +(r.best / 20).toFixed(2);
+        $('tk-next-t').textContent = Site.done() ? '✓ Course complete' : left ? `${r.seen.length} of ${N} slides opened` : 'Lesson done';
+        $('tk-next-s').textContent = Site.done() ? `Every slide opened, and your best Mock Interview is ${best} / 5.` : `To complete the course: ${[left ? 'open every slide' : '', (r.best ?? -1) < Site.me.pass ? `pass one Mock Interview (3.5 out of 5${best === null ? '' : `; your best is ${best}`})` : ''].filter(Boolean).join(' and ')}.`;
+        const go = slides.findIndex((x, i) => !r.seen.includes(i + 1)) + 1; $('tk-resume').dataset.go = go || 1; $('tk-resume').textContent = go ? (r.seen.length ? 'Continue →' : 'Start →') : 'Review →';
+    }
     function home() {
         at = 0;
         if (document.fullscreenElement) document.exitFullscreen();
@@ -29,7 +36,7 @@
         $('tk-next-t').textContent = n > 1 ? 'Pick up where you left off' : 'New here?';
         $('tk-next-s').textContent = n > 1 ? `${parts[partOf(n)].name} · ${label(n)}` : 'One day, 39 slides. It begins with what an invitation to interview means.';
         $('tk-resume').textContent = n > 1 ? 'Continue →' : 'Start →'; $('tk-resume').dataset.go = n || 1;
-        history.replaceState(null, '', location.pathname + location.search);
+        standing(); history.replaceState(null, '', location.pathname + location.search);
     }
 
     /* ---------- a slide ---------- */
@@ -78,7 +85,7 @@
         $('tk-dots').innerHTML = parts.map((x, j) => `<button type="button" data-go="${x.at}" class="${j < i ? 'past' : j === i ? 'on' : ''}" title="${esc(x.name + ' · ' + x.title)}" aria-label="${esc(x.name + ': ' + x.title)}"></button>`).join('');
         $('tk-dots').hidden = $('tk-step').hidden = parts.length < 2;   // (one day: the banner's “Slide 5 of 39” says it all)
         history.replaceState(null, '', '#' + at);
-        try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
+        Site.seen(at); try { localStorage.setItem(KEY, at); } catch (e) { /* not saved */ }
         $('tk-next').textContent = at === N ? 'Finish' : 'Next →';
         $('tk-up').hidden = at === N; if (at < N) $('tk-up-t').textContent = label(at + 1);
     }
@@ -112,4 +119,5 @@
     });
     window.addEventListener('hashchange', () => { const n = valid(location.hash.slice(1)); if (n && n !== at) show(n); else if (!n && at) home(); });
     const n0 = valid(location.hash.slice(1)); if (n0) show(n0); else home();
+    Site.onRecord = standing; Site.ready.then(() => { if (at) Site.seen(at); standing(); });   // (who it is comes a moment after the page)
 })();
