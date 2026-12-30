@@ -15,7 +15,7 @@
     let at = 0;
 
     /* ---------- the dashboard ---------- */
-    $('tk-stats').innerHTML = [[parts.length, 'Lessons'], [N, 'Slides'], [window.LSH_CM_QUESTIONS.roles.length, 'Roles covered'], [3, 'Mock interviews']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+    $('tk-stats').innerHTML = [[1, 'Day'], [parts.length, 'Parts'], [N, 'Slides'], [window.LSH_CM_QUESTIONS.roles.length, 'Roles covered']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
     const page = (href, tag, title, icon, text, go) => `<article class="tk-day"><div class="hd"><small>${tag}</small><h2>${title}</h2></div><div class="bd"><i aria-hidden="true">${icon}</i><p>${text}</p></div><div class="ac one"><a href="${href}">${go}</a></div></article>`;
     $('tk-days').innerHTML = parts.map((d, i) => `<article class="tk-day"><div class="hd"><small>${d.name}</small><h2>${esc(d.title)}</h2></div><div class="bd"><i aria-hidden="true">${d.icon}</i><p>${esc(d.theme)}</p></div>
             <div class="ac"><button type="button" data-go="${d.at}" aria-label="Start ${esc(d.name)}">Start</button><button type="button" data-map="${i}">☰ Topics · ${d.end - d.at + 1}</button></div></article>`).join('')
