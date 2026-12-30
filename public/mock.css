@@ -93,3 +93,7 @@
     body.mk-oncall #mk .mk-btns .sim-btn { font-size: 17px; padding: 9px clamp(10px, 1.1vw, 20px); }
     body.mk-oncall .mk-tile:nth-last-child(2) .mk-name { right: calc(clamp(130px, 13vw, 250px) + 18px); }   /* (beside the VA's own picture, not under it) */
 }
+/* cameras off: initials on a plain tile, a ring that moves with the voice */
+.mk-tile .mk-face { transition: box-shadow .15s; }
+.mk-tile.talking .mk-face { box-shadow: 0 0 0 10px rgba(255,255,255,.22), 0 0 0 22px rgba(255,255,255,.1); }
+@media (min-width: 621px) { body.mk-oncall .mk-tile:not([data-id="me"]) .mk-face { width: clamp(110px, 13vw, 210px); font-size: clamp(40px, 5vw, 80px); } }

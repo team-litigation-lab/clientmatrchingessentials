@@ -3,6 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-17",
   "keep_vars": true,
+  "preview_urls": false,
   "observability": { "enabled": true },
   "vars": {
     "TOOL": "clienttrack",

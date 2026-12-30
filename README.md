@@ -22,4 +22,4 @@ Sign in to the LSH Training Portal and open **Client Matching Essentials Track**
 - **Score:** saved to the trainee's results on the Portal, without the conversation.
 - **Voices:** Workers AI, up to 3,500 characters a day for everyone together (`VOICE_DAILY_CHARS`), about Cloudflare's free allowance. After that the browser's own voice is used.
 
-A change on `main` goes live by itself (Cloudflare). This repository is public: don't add trainer notes, answer keys or anyone's real name. The firms and interviewers are invented. This is training, not legal advice.
+A change on `main` goes live by itself (Cloudflare). This repository is public: don't add trainer notes, answer keys or anyone's real name. The firms and interviewers are invented. The interviewers' cameras are off (`clips` in `mock.js`). This is training, not legal advice.

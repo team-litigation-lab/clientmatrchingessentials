@@ -2,10 +2,9 @@
    gateway (Site.ai → /api/ai). It is a voice call: the interviewers speak with natural voices
    (/api/voice; the browser's own when that can't answer), then the
    microphone opens by itself (the browser's speech recognition) and a pause sends the answer (3 to 4 seconds: `wait`). Where the browser can't
-   listen, or the VA chooses to, answers are typed. Each interviewer is two muted loops, people/<id>-listen.mp4 and -talk.mp4 (AI-made
-   people; seen from the side, since the talking loop isn't lip-synced: it
-   shows only while there is sound, so the mouth rests at every pause); a person without
-   clips: true shows initials. At the end the AI scores the answers against what the
+   listen, or the VA chooses to, answers are typed. The interviewers' cameras are off
+   (the owner, Dec 2026): initials, with a ring that moves with their voice. (clips: true on a person brings back their two muted loops,
+   people/<id>-listen.mp4 and -talk.mp4.) At the end the AI scores the answers against what the
    "Preparing for a Client" slides teach, and PHRASES below catches the deck's "don't say" list without the AI.
    Only the score and its summary are saved (Site.saveResult: the Portal keeps it with the trainee's results); the transcript stays on the page.
    Every firm and person here is invented. */
@@ -17,10 +16,10 @@
     const FIRMS = [['Hollowbrook Law Group', 'Ohio'], ['Marlin & Oakes, PLLC', 'Texas'], ['Westmere Legal', 'Arizona'], ['Tamsin Reed Law', 'Georgia'], ['Calder Point Attorneys', 'Colorado']];
     const PRACTICE = { immigration: 'immigration', 'family-law': 'family law', estate: 'estate planning and probate', 'business-realestate': 'business and real estate law', 'mass-tort': 'mass torts', litigation: 'civil litigation' };
     const PEOPLE = {
-        warm: { id: 'karen', clips: true, pos: 60, wait: 4000, rate: 1.18, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'civil but brisk and businesslike; not chatty. Asks follow-ups about how the person works day to day, teamwork and reliability.' },
-        busy: { id: 'daniel', clips: true, pos: 22, wait: 3000, rate: 1.28, name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
-        tough: { id: 'victor', clips: true, pos: 50, wait: 3000, rate: 1.2, name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
-        peer: { id: 'marisol', clips: true, pos: 50, wait: 3500, rate: 1.22, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
+        warm: { id: 'karen', clips: false, pos: 60, wait: 4000, rate: 1.18, name: 'Karen Whitlow', title: 'Office Manager', voice: 'f', color: '#0f766e', style: 'civil but brisk and businesslike; not chatty. Asks follow-ups about how the person works day to day, teamwork and reliability.' },
+        busy: { id: 'daniel', clips: false, pos: 22, wait: 3000, rate: 1.28, name: 'Daniel Ferris', title: 'Managing Attorney', voice: 'm', color: '#1d4ed8', style: 'busy and direct. Short sentences, little small talk. Cuts in politely when an answer rambles ("Let me stop you there. What would you do first?"). Wants specifics.' },
+        tough: { id: 'victor', clips: false, pos: 50, wait: 3000, rate: 1.2, name: 'Victor Hale', title: 'Senior Partner', voice: 'm', color: '#7c2d12', style: 'skeptical but professional, never rude. A previous assistant did not work out. Challenges vague claims and asks for a real example. Once, later in the interview, asks an earlier question again in different words to see whether the answer is consistent. Once, asks what pay the candidate expects, to see how they handle it.' },
+        peer: { id: 'marisol', clips: false, pos: 50, wait: 3500, rate: 1.22, name: 'Marisol Vance', title: 'Senior Paralegal', voice: 'f', color: '#7e22ce', style: 'practical and detail-minded; would work with this person every day. Gives realistic scenarios from the daily work and asks exactly how the candidate would handle them.' }
     };
     const FORMATS = {
         warm: { name: 'One client: friendly office manager', note: 'Businesslike and brisk, but the gentlest of the four.', who: ['warm'] },
@@ -166,9 +165,9 @@
             <div><label class="mk-field">Role you’re interviewing for<select name="role">${D.roles.map(r => `<option value="${r.id}" ${r.id === role ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
             <label class="mk-field" style="display:block;margin-top:18px">Length<select name="length">${Object.entries(LENGTHS).map(([k, n]) => `<option value="${k}" ${+k === (S.length || 8) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
             <label class="mk-opt" style="margin-top:18px"><input type="checkbox" name="captions" ${S.captions ? 'checked' : ''}><span><b>Show captions</b>See the conversation as text while you talk. A real interview won’t have them.</span></label>
-            <p class="mk-note" style="margin-top:14px"><b>How it works:</b> this is a voice call, so use a headset. The interviewer speaks, then your microphone opens by itself. Pause for a few seconds, or press “Done answering”, and they reply.</p></div>
+            <p class="mk-note" style="margin-top:14px"><b>How it works:</b> this is a voice call with the interviewers’ cameras off, so use a headset. The interviewer speaks, then your microphone opens by itself. Pause for a few seconds, or press “Done answering”, and they reply.</p></div>
         </div>
-        <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll hear the questions and type your answers. Use Chrome or Edge on a computer to speak.'} The interviewers are invented people, made with AI. Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
+        <div class="mk-go"><button class="sim-btn orange" type="submit">Join the interview</button><p class="mk-note">${Rec ? 'When you use the microphone, your browser may send the audio to its maker (Google, for Chrome) to turn it into text.' : 'This browser can’t turn speech into text, so you’ll hear the questions and type your answers. Use Chrome or Edge on a computer to speak.'} The interviewers are invented people, played by AI. Their cameras are off, as on many real calls. Your answers go to the Portal’s AI. Your score and its summary are saved with your simulator results, where trainers can see them; the conversation isn’t.</p></div></form>`;
         $('mk-form').onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); start(f.get('role'), f.get('format'), +f.get('length'), !!f.get('captions')); };
     }
 
