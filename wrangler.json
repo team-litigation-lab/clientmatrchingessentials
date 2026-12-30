@@ -1,0 +1,18 @@
+{
+  "name": "clientmatchingessentials",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "TOOL": "clienttrack",
+    "PREFIX": "clienttrack:",
+    "TITLE": "Client Matching Essentials Track",
+    "VOICE_DAILY_CHARS": "3500"
+  },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "kv_namespaces": [{ "binding": "LSH_KV", "id": "b121aa911590471bbad351d03274d7f4" }],
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "VOICE_DAY", "class_name": "VoiceDay" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VoiceDay"] }]
+}
