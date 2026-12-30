@@ -86,7 +86,7 @@ async function portal(me, action, body) {
     }
 }
 /* the staff record: { seen: slides opened, best: the best Mock Interview (0 to 100), tries } */
-const SLIDES = 39, PASS = 70;
+const SLIDES = 58, PASS = 70;   // (SLIDES: how many public/slides-data.js holds; the test compares them)
 const learner = (me) => me.staff && me.role === 'trainee';
 async function staffRecord(env, me, change) {
     const kv = env.LSH_KV, P = env.STAFF_PREFIX, old = { seen: [], best: null, tries: 0, ...await staffWork(kv, P, me.id) };

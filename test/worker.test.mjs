@@ -38,10 +38,12 @@ check((await go('/', { method: 'DELETE', headers: { cookie } })).status === 405,
 ticketSays = { ok: true, p: 'STAFF CLIENT INTERVIEW PREP', first: 'Bo', last: 'Tan', full: 'Bo Tan', batch: 'B010126', u: '9', pass: 'PASS2' };
 r = await go('/?ticket=s1'); const sc = r.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), staff = () => JSON.parse(kv.get('clientstaff:trainee:bo-tan--b010126')).dayProgress[1] || {}, sp = (p, b) => post(p, b, { cookie: sc });
 check(r.status === 302 && /"staff":true/.test(await (await go('/api/me', { headers: { cookie: sc } })).text()), 'a staff ticket signs in to the staff edition');
-await sp('/api/progress', { seen: Array.from({ length: 39 }, (x, i) => i + 1).concat(77, 'x') }); check(staff().slides === 39 && !staff().done, 'every slide opened: not done yet');
+await sp('/api/progress', { seen: Array.from({ length: 58 }, (x, i) => i + 1).concat(77, 'x') }); check(staff().slides === 58 && !staff().done, 'every slide opened: not done yet');
 await sp('/api/result', { score: 65 }); check(!staff().done && staff().score === 65, 'below 70 it isn’t passed'); await sp('/api/result', { score: 71 }); await sp('/api/result', { score: 40 });
 check(staff().done && staff().score === 71 && !!staff().doneAt && sent.at(-1).auth === 'Bearer PASS2' && sent.at(-1).body.action === 'result', 'one passed interview finishes it, the best counts, and the Portal still gets the score');
 check((await sp('/api/result', { score: '90' })).status === 400 && (await post('/api/progress', { seen: [1] })).status === 404, 'a trainee keeps no progress here; a score is a number');
 check((await go('/', { headers: { cookie: 'lsh_edition=staff' } })).headers.get('Location').includes('program=STAFF%20CLIENT'), 'an ended session signs in to the same edition again');
 kv.set('clientstaff:access:blocked', JSON.stringify({ ids: { 'bo-tan--b010126': {} } })); check((await sp('/api/ai', { messages: [] })).status === 403 && (await go('/?ticket=s2')).status === 401, 'access closed on the Portal is refused');
+const win = {}; new Function('window', fs.readFileSync(new URL('../public/slides-data.js', import.meta.url), 'utf8'))(win);
+check(win.LSH_CLIENT_MATCHING.slides.length === +/SLIDES = (\d+)/.exec(fs.readFileSync(new URL('../worker.js', import.meta.url), 'utf8'))[1], 'the staff record counts as many slides as the lesson has');
 fs.rmSync(tmp, { recursive: true, force: true }); process.exit(failed ? 1 : 0);
