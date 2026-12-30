@@ -8,6 +8,8 @@
   "vars": {
     "TOOL": "clienttrack",
     "PREFIX": "clienttrack:",
+    "STAFF_TOPIC": "STAFF CLIENT INTERVIEW PREP",
+    "STAFF_PREFIX": "clientstaff:",
     "TITLE": "Client Matching Essentials Track",
     "VOICE_DAILY_CHARS": "3500"
   },
