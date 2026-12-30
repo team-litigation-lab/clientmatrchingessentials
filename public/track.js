@@ -4,14 +4,15 @@
    slide seen is kept in this browser. #12 opens slide 12; no number is the dashboard. */
 (function () {
     const $ = (id) => document.getElementById(id);
-    const { parts, topics, sections, slides } = window.LSH_CLIENT_MATCHING, N = slides.length, KEY = 'LSH_CM_SLIDE';
+    const { parts, topics, sections, slides } = window.LSH_CLIENT_MATCHING, N = slides.length, KEY = 'LSH_CM_SLIDE_2';
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const valid = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= N ? n : 0; };
     const last = () => { try { return valid(localStorage.getItem(KEY)); } catch (e) { return 0; } };
     parts.forEach((d, i) => { d.end = i + 1 < parts.length ? parts[i + 1].at - 1 : N; d.name = 'Day ' + (i + 1); });
     const partOf = (n) => parts.findIndex((d) => n >= d.at && n <= d.end);
     // slides in a row often share a title: the list tells them apart by the points they hold
-    const label = (n) => { const [title, , o = {}] = slides[n - 1]; const c = slides[n - 1][1].length - 1; return o.from ? `${title} · ${c > 1 ? `points ${o.from} to ${o.from + c - 1}` : `point ${o.from}`}` : o.topic ? `What’s inside: ${title}` : title; };
+    const KIND = { pairs: 'In practice', steps: 'In practice', check: 'Quick check', practice: 'Practice' };
+    const label = (n) => { const [title, , o = {}] = slides[n - 1]; if (o.kind) return KIND[o.kind] + ': ' + title; const c = slides[n - 1][1].length - 1; return o.from ? `${title} · ${c > 1 ? `points ${o.from} to ${o.from + c - 1}` : `point ${o.from}`}` : o.topic ? `What’s inside: ${title}` : title; };
     let at = 0;
 
     /* ---------- the dashboard ---------- */
@@ -27,7 +28,7 @@
         $('tk-home').hidden = false; $('tk-player').hidden = true;
         const n = last();
         $('tk-next-t').textContent = n > 1 ? 'Pick up where you left off' : 'New here?';
-        $('tk-next-s').textContent = n > 1 ? `${parts[partOf(n)].name} · ${label(n)}` : 'One day, 39 slides. It begins with what an invitation to interview means.';
+        $('tk-next-s').textContent = n > 1 ? `${parts[partOf(n)].name} · ${label(n)}` : `One day, ${N} slides. It begins with what an invitation to interview means.`;
         $('tk-resume').textContent = n > 1 ? 'Continue →' : 'Start →'; $('tk-resume').dataset.go = n || 1;
         history.replaceState(null, '', location.pathname + location.search);
     }
@@ -43,12 +44,18 @@
         const [title, paras, o = {}] = slides[n - 1], part = parts[partOf(n)];
         if (n === 1 || n === N) { stage.innerHTML = `<section class="cover"><img src="/lsh-logo-dark.svg" alt="Legal Support Help"><h1>${esc(title)}</h1>${paras.map((p) => `<p>${esc(p)}</p>`).join('')}</section>`; return; }
         const point = (t, i) => `<li><span class="n">${o.from ? o.from + i : CHECK}</span><span>${esc(t)}</span></li>`;
-        const body = o.topic ? `<p class="lead">${esc(paras[0])}</p><ul class="topics">${topics.map((t) => `<li class="${t === title ? 'on' : ''}">${esc(t)}</li>`).join('')}</ul>`
+        const lead = o.lead ? `<p class="lead">${esc(o.lead)}</p>` : '';
+        const body = o.kind === 'pairs' ? `<div class="pairs"><b>${esc(o.heads[0])}</b><b>${esc(o.heads[1])}</b>${paras.map(([a, b]) => `<p>${esc(a)}</p><p>${esc(b)}</p>`).join('')}</div>`
+            : o.kind === 'steps' ? `${lead}<ol class="pts steps">${paras.map(([a, b], i) => `<li><span class="n">${i + 1}</span><span><b>${esc(a)}</b>${esc(b)}</span></li>`).join('')}</ol>`
+            // (the reason keeps its place from the start, so the slide doesn't jump when it appears)
+            : o.kind === 'check' ? `<div class="check">${paras.map((t, i) => `<button type="button" data-pick="${i}"><span class="n">${'ABC'[i]}</span><span>${esc(t)}</span></button>`).join('')}</div><p class="why" role="status"></p><p class="why size" aria-hidden="true"><b>Not quite. The answer is A.</b> ${esc(o.why)}</p>`
+            : o.kind === 'practice' ? `${lead}<ol class="pts">${paras.map((t, i) => `<li><span class="n">${i + 1}</span><span>${esc(t)}</span></li>`).join('')}</ol><a class="go" href="${o.href}">${esc(o.go)} →</a>`
+            : o.topic ? `<p class="lead">${esc(paras[0])}</p><ul class="topics">${topics.map((t) => `<li class="${t === title ? 'on' : ''}">${esc(t)}</li>`).join('')}</ul>`
             : o.from ? `<p class="lead">${esc(paras[0])}</p><ol class="pts">${paras.slice(1).map(point).join('')}</ol>`
             : `<ul class="pts">${paras.map(point).join('')}</ul>`;
         // the panel's page: the deck's sections, this one lit, so a trainee sees where they are
-        stage.innerHTML = `<section class="std"><div class="top"><div class="ic">${DOC}</div><div><p class="eyebrow">${esc(o.topic ? 'What’s inside' : part.title)}</p><h2>${esc(title)}</h2></div></div><div class="rule"></div><div class="main"><div class="fit">${body}</div></div>
-            <div class="side" aria-hidden="true"><div class="lg"><img src="/lsh-logo-dark.svg" alt=""></div><div class="paper"><span class="ic">${part.icon}</span><h4>Preparing for a Client</h4>${sections.map((t) => `<p class="${t === title ? 'on' : ''}">${esc(t)}</p>`).join('')}</div><div class="cap"><p>${esc(title)}</p></div></div>${STRIPE}</section>`;
+        stage.innerHTML = `<section class="std k-${o.kind || 'deck'}"><div class="top"><div class="ic">${DOC}</div><div><p class="eyebrow">${esc(o.kind ? KIND[o.kind] : o.topic ? 'What’s inside' : part.title)}</p><h2>${esc(title)}</h2></div></div><div class="rule"></div><div class="main"><div class="fit">${body}</div></div>
+            <div class="side" aria-hidden="true"><div class="lg"><img src="/lsh-logo-dark.svg" alt=""></div><div class="paper"><span class="ic">${part.icon}</span><h4>Preparing for a Client</h4>${sections.map((t) => `<p class="${t === (o.in || title) ? 'on' : ''}">${esc(t)}</p>`).join('')}</div><div class="cap"><p>${esc(o.in || title)}</p></div></div>${STRIPE}</section>`;
     }
     // 1080 tall, as wide as the stage: the slide fills it edge to edge; then the words grow (or shrink) until they fill the slide
     function fit() {
@@ -102,7 +109,14 @@
     });
     $('tk-dash').onclick = home;
     $('tk-prev').onclick = () => at > 1 ? show(at - 1) : home();
-    $('tk-next').onclick = next; box.onclick = () => { if (at < N) next(); };
+    $('tk-next').onclick = next; box.onclick = (ev) => {
+        const hit = ev.composedPath().find((e) => e.matches && e.matches('button, a'));   // (inside the slide: an answer or a link, not “next slide”)
+        if (!hit) { if (at < N) next(); return; }
+        if (hit.dataset.pick === undefined) return;
+        const o = slides[at - 1][2], right = +hit.dataset.pick === o.right;
+        stage.querySelectorAll('[data-pick]').forEach((b, i) => { b.disabled = true; b.className = i === o.right ? 'yes' : b === hit ? 'no' : ''; });
+        stage.querySelector('.why').innerHTML = `<b>${right ? 'Correct.' : `Not quite. The answer is ${'ABC'[o.right]}.`}</b> ${esc(o.why)}`;
+    };
     $('tk-map-b').onclick = () => openMap(partOf(at));
     $('tk-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('tk-player').requestFullscreen();
     document.addEventListener('keydown', (ev) => {

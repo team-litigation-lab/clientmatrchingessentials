@@ -146,3 +146,6 @@ body.tk { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; 
 /* one day: three large cards */
 [hidden].tk-dots, [hidden].tk-step, #tk-map-d[hidden] { display: none; }
 @media (min-width: 1001px) { .tk .tk-day .hd h2 { font-size: 25px; } .tk .tk-day .hd small { font-size: 15px; } .tk .tk-day .bd { gap: 18px; padding: 14px 34px; } .tk .tk-day .bd i { display: block; font-size: 84px; } .tk .tk-day .bd p { font-size: 21px; font-weight: 600; line-height: 1.5; } .tk .tk-day .ac button, .tk .tk-day .ac a { padding: 14px 6px; font-size: 17px; } }
+/* a long slide name wraps instead of pushing the page wider */
+.tk > *, .tk section > *, .tk section > * > * { min-width: 0; }
+#tk-next-s { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
