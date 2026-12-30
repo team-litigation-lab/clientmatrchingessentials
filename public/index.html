@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/sim.css">
 <link rel="stylesheet" href="/cm.css">
 <link rel="stylesheet" href="/track.css">
-<!-- 🎙 Client Matching Essentials Track: "Preparing for a Client", a dashboard of topic cards and a lesson player (track.js). worker.js opens
+<!-- 🎙 Client Matching Essentials Track: "Preparing for a Client", a dashboard and a lesson player (track.js). worker.js opens
      the site to people signed in on the LSH Training Portal. -->
 <script src="/lsh-no-copy.js"></script>
 <script src="/site.js"></script>
@@ -29,7 +29,7 @@
         <div class="tk-next"><div><b id="tk-next-t"></b><span id="tk-next-s"></span></div><button type="button" class="tk-gold" id="tk-resume" data-go="1">Start →</button></div>
         <div class="tk-stats" id="tk-stats"></div>
     </section>
-    <section class="tk-days" id="tk-days" style="--cols:5" aria-label="The day's parts and practice"></section>
+    <section class="tk-days" id="tk-days" style="--cols:3" aria-label="The lesson and practice"></section>
 </main>
 <main class="tk-main tk-player" id="tk-player" hidden>
     <section class="tk-stage">
@@ -48,7 +48,7 @@
     </div>
 </main>
 <p id="tk-live" class="tk-sr" aria-live="polite"></p>
-<dialog class="tk-map" id="tk-map" aria-labelledby="tk-map-t"><header><h2 id="tk-map-t"></h2><button type="button" class="tk-btn tk-gold" id="tk-map-x">Close</button></header><nav id="tk-map-d" aria-label="Parts"></nav><ol id="tk-map-l"></ol></dialog>
+<dialog class="tk-map" id="tk-map" aria-labelledby="tk-map-t"><header><h2 id="tk-map-t"></h2><button type="button" class="tk-btn tk-gold" id="tk-map-x">Close</button></header><nav id="tk-map-d" aria-label="Days"></nav><ol id="tk-map-l"></ol></dialog>
 <script src="/questions-data.js"></script>
 <script src="/slides-data.js"></script>
 <script src="/track.js"></script>

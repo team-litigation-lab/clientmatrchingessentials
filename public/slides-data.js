@@ -1,18 +1,11 @@
 /* Client Matching Essentials: the words of each slide, in order: [title, [paragraphs], options]. track.js draws the slides from this.
    options: { topic: true } a "what's inside" slide, with that topic lit; { from: 4 } the first paragraph leads, the rest are points numbered from 4.
-   Taken from "LSH Training - Preparing for a Client.pptx". `parts` are the dashboard's cards: at is the part's first slide. */
+   Taken from "LSH Training - Preparing for a Client.pptx". It is one day, one lesson, in the deck's own order
+   (`parts`: a card per day, at is its first slide). `sections`: the list beside each slide, the one with the slide's title lit. */
 window.LSH_CLIENT_MATCHING = {
   topics: ["Expectations", "People", "Before the Interview", "During the Interview", "Closing the Interview", "Feedback"],
-  parts: [
-    { at: 1, icon: "👋", title: "Getting Started", theme: "What an invitation to interview means, and what’s inside" },
-    { at: 10, icon: "🤝", title: "Expectations and People", theme: "What clients look for, and who joins the call" },
-    { at: 14, icon: "📝", title: "Before the Interview", theme: "Research, a structure for your answers, and an equipment check" },
-    { at: 17, icon: "🎤", title: "During the Interview", theme: "24 ways to come across as confident and professional" },
-    { at: 25, icon: "🏁", title: "Closing the Interview", theme: "End well and leave a lasting impression" },
-    { at: 30, icon: "⭐", title: "Feedback", theme: "Ask for it, learn from it, and be patient" },
-    { at: 32, icon: "🧭", title: "Onboarding", theme: "Your first instructions, questions and logins" },
-    { at: 35, icon: "🔄", title: "Free Trial and Transition", theme: "How the trial works, and how to hand over" }
-  ],
+  sections: ["Expectations", "People", "Before the Interview", "During the Interview", "Closing the Interview", "Feedback", "Onboarding", "Free Trial", "Transition"],
+  parts: [{ at: 1, icon: "🤝", title: "Preparing for a Client", theme: "All 39 slides in order, from the invitation to interview to the free trial and transition" }],
   slides: [
     ["Preparing for a Client", ["Client Interview and Onboarding"]],
     ["Introduction", ["Congratulations on being invited to an interview! An Invitation to Interview is a message sent from a client asking you to discuss their job — it means something about your profile caught their attention.", "An interview doesn’t have to be long or complicated. It’s the chance for each of the parties involved to get to know each other, learn about the firm, and set goals and expectations."]],

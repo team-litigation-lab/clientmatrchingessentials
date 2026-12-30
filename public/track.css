@@ -143,3 +143,6 @@ body.tk { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; 
 }
 .tk-link { display: inline-block; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; padding: 8px 16px; color: #fff; font: 700 14px 'Plus Jakarta Sans', sans-serif; text-decoration: none; white-space: nowrap; }
 .tk-link:hover, .tk-link:focus-visible { background: #fff; color: #1a2238; }
+/* one day: three large cards */
+[hidden].tk-dots, [hidden].tk-step, #tk-map-d[hidden] { display: none; }
+@media (min-width: 1001px) { .tk .tk-day .hd h2 { font-size: 25px; } .tk .tk-day .hd small { font-size: 15px; } .tk .tk-day .bd { gap: 18px; padding: 14px 34px; } .tk .tk-day .bd i { display: block; font-size: 84px; } .tk .tk-day .bd p { font-size: 21px; font-weight: 600; line-height: 1.5; } .tk .tk-day .ac button, .tk .tk-day .ac a { padding: 14px 6px; font-size: 17px; } }
